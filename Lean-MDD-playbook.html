@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Project Framework — Build Guide</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            canvas: '#0A0A0B',
+            surface: '#111113',
+            surfaceHover: '#161619',
+            borderHairline: '#27272A',
+            borderSubtle: 'rgba(255, 255, 255, 0.08)',
+            ink: '#FAFAFA',
+            inkMuted: '#A1A1AA',
+            inkFaint: '#71717A',
+            accent: '#7C3AED',
+            accentBright: '#8B5CF6',
+          },
+          borderRadius: {
+            md: '6px',
+            lg: '8px',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Strict Linear/Vercel aesthetic rules: crisp 150ms transitions, no bounce, hero-only glow */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    @media (max-width: 767px) {
+      html { scroll-padding-top: 24px; }
+    }
+
+    body {
+      background-color: #0A0A0B;
+      color: #FAFAFA;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Subtle single radial glow behind hero section ONLY */
+    .hero-glow {
+      background: radial-gradient(620px circle at 50% 0%, rgba(124, 58, 237, 0.16), transparent 68%);
+    }
+
+    /* Sharp hairline card surface */
+    .bento-card {
+      background-color: #111113;
+      border: 1px solid #27272A;
+      border-radius: 8px;
+      transition: border-color 150ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    .bento-card:hover {
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+
+    /* Fast 150ms interactive elements */
+    .ui-transition {
+      transition: all 150ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    /* Keyboard shortcut keycap */
+    .kbd {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      line-height: 1;
+      padding: 3px 6px;
+      border-radius: 4px;
+      background-color: #18181B;
+      border: 1px solid #27272A;
+      color: #A1A1AA;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      white-space: nowrap;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0A0A0B;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #27272A;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3F3F46;
+    }
+
+    /* Command modal backdrop */
+    .cmd-backdrop {
+      background-color: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+    }
+
+    /* Checkbox styling */
+    .prd-check:checked {
+      background-color: #7C3AED;
+      border-color: #7C3AED;
+    }
+    .prd-check:checked::after {
+      content: '✓';
+      display: block;
+      color: #FAFAFA;
+      font-size: 10px;
+      font-weight: 700;
+      text-align: center;
+      line-height: 14px;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-canvas text-ink selection:bg-accent/30 selection:text-ink overflow-x-hidden">
+
+  <!-- Sticky Top Navigation Bar -->
+  <header class="sticky top-0 z-40 w-full border-b border-borderHairline bg-canvas/85 backdrop-blur-md">
+    <div class="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
+      <!-- Brand Mark -->
+      <a href="#top" class="flex items-center gap-2.5 text-sm font-medium tracking-tight text-ink ui-transition hover:opacity-90">
+        <span class="flex h-6 w-6 items-center justify-center rounded-md border border-accent/40 bg-accent/15 text-accentBright">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M2 12L8 3L14 12H2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M5.5 12L8 8.2L10.5 12" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="font-semibold">AI Framework</span>
+        <span class="hidden sm:inline-block font-mono text-[11px] text-inkFaint border border-borderHairline rounded px-1.5 py-0.5">v1.0</span>
+      </a>
+
+      <!-- Center Nav Links -->
+      <nav class="hidden md:flex items-center gap-1" aria-label="Primary navigation">
+        <a href="#flow" class="px-2.5 py-1.5 text-xs font-medium text-inkMuted hover:text-ink rounded-md hover:bg-surface ui-transition">Flow</a>
+        <a href="#prd" class="px-2.5 py-1.5 text-xs font-medium text-inkMuted hover:text-ink rounded-md hover:bg-surface ui-transition">PRD</a>
+        <a href="#milestones" class="px-2.5 py-1.5 text-xs font-medium text-inkMuted hover:text-ink rounded-md hover:bg-surface ui-transition">Milestones</a>
+        <a href="#files" class="px-2.5 py-1.5 text-xs font-medium text-inkMuted hover:text-ink rounded-md hover:bg-surface ui-transition">Files</a>
+        <a href="#rules" class="px-2.5 py-1.5 text-xs font-medium text-inkMuted hover:text-ink rounded-md hover:bg-surface ui-transition">Rules</a>
+        <a href="#prompts" class="px-2.5 py-1.5 text-xs font-medium text-inkMuted hover:text-ink rounded-md hover:bg-surface ui-transition">Prompts</a>
+      </nav>
+
+      <!-- Right Controls: Model Routing Status + Command Menu Trigger -->
+      <div class="flex items-center gap-2.5">
+        <div class="hidden lg:flex items-center gap-1.5 rounded-md border border-borderHairline bg-surface px-2 py-1 text-[11px] font-mono text-inkMuted" title="Primary builder: Google Antigravity">
+          <span class="h-1.5 w-1.5 rounded-full bg-accentBright"></span>
+          <span>Antigravity Build</span>
+        </div>
+        <button
+          id="openCmdBtn"
+          type="button"
+          class="flex items-center gap-2 rounded-md border border-borderHairline bg-surface px-2.5 py-1.5 text-xs text-inkMuted hover:border-white/20 hover:text-ink ui-transition focus:outline-none focus:ring-1 focus:ring-accent"
+          aria-label="Open command menu"
+        >
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-inkFaint">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <span class="hidden sm:inline">Search commands...</span>
+          <span class="kbd">⌘K</span>
+        </button>
+      </div>
+    </div>
+    <nav class="md:hidden border-t border-borderHairline overflow-x-auto" aria-label="Section navigation">
+      <div class="flex items-center gap-1 px-4 py-1.5 whitespace-nowrap"><a href="#flow" class="px-2.5 py-1.5 text-xs font-medium text-inkMuted hover:text-ink rounded-md hover:bg-surface ui-transition">Flow</a><a href="#prd" class="px-2.5 py-1.5 text-xs font-medium text-inkMuted hover:text-ink rounded-md hover:bg-surface ui-transition">PRD</a><a href="#milestones" class="px-2.5 py-1.5 text-xs font-medium text-inkMuted hover:text-ink rounded-md hover:bg-surface ui-transition">Milestones</a><a href="#files" class="px-2.5 py-1.5 text-xs font-medium text-inkMuted hover:text-ink rounded-md hover:bg-surface ui-transition">Files</a><a href="#rules" class="px-2.5 py-1.5 text-xs font-medium text-inkMuted hover:text-ink rounded-md hover:bg-surface ui-transition">Rules</a><a href="#prompts" class="px-2.5 py-1.5 text-xs font-medium text-inkMuted hover:text-ink rounded-md hover:bg-surface ui-transition">Prompts</a></div>
+    </nav>
+  </header>
+
+  <!-- Hero Section (ONLY place with subtle electric violet radial glow) -->
+  <section id="top" class="relative w-full hero-glow border-b border-borderHairline">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 pt-16 pb-14 md:pt-24 md:pb-20">
+      <div class="flex flex-col items-start max-w-3xl">
+        <div class="mb-5 flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 rounded-md border border-borderHairline bg-surface px-2.5 py-1 font-mono text-[11px] text-inkMuted">
+            <span class="text-accentBright">04</span> chats per project
+          </span>
+          <span class="inline-flex items-center gap-1.5 rounded-md border border-borderHairline bg-surface px-2.5 py-1 font-mono text-[11px] text-inkMuted">
+            Gemini · Antigravity · Claude
+          </span>
+        </div>
+
+        <h1 class="text-3xl sm:text-5xl font-semibold tracking-tight text-ink leading-[1.08]">
+          Build projects with AI
+        </h1>
+
+        <p class="mt-4 text-base sm:text-lg text-inkMuted leading-relaxed max-w-2xl">
+          Four chats per project, one fixed PRD skeleton, and vertical-slice milestones that always leave you with something that runs.
+        </p>
+
+        <!-- Primary CTAs + Keyboard Hints -->
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+          <a
+            href="#flow"
+            class="inline-flex items-center gap-2 rounded-md bg-accent px-4 py-2 text-sm font-medium text-ink hover:bg-accentBright ui-transition focus:outline-none focus:ring-2 focus:ring-accentBright focus:ring-offset-2 focus:ring-offset-canvas"
+          >
+            <span>Open 4-Chat Pipeline</span>
+            <span class="font-mono text-[11px] text-white/75">G F</span>
+          </a>
+          <button
+            id="heroCmdBtn"
+            type="button"
+            class="inline-flex items-center gap-2 rounded-md border border-borderHairline bg-surface px-4 py-2 text-sm font-medium text-ink hover:bg-surfaceHover hover:border-white/20 ui-transition focus:outline-none focus:ring-1 focus:ring-accent"
+          >
+            <span>Command Menu</span>
+            <span class="kbd">⌘K</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Compact Keyboard Shortcut Bar -->
+      <div class="mt-12 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-borderSubtle pt-5 text-xs text-inkFaint">
+        <span class="flex items-center gap-1.5"><span class="kbd">⌘K</span> Command menu</span>
+        <span class="flex items-center gap-1.5"><span class="kbd">1</span>–<span class="kbd">4</span> Switch chat node</span>
+        <span class="flex items-center gap-1.5"><span class="kbd">G</span><span class="kbd">F</span> Flow</span>
+        <span class="flex items-center gap-1.5"><span class="kbd">G</span><span class="kbd">P</span> PRD</span>
+        <span class="flex items-center gap-1.5"><span class="kbd">G</span><span class="kbd">M</span> Milestones</span>
+        <span class="flex items-center gap-1.5"><span class="kbd">Esc</span> Close modal</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Bento Grid -->
+  <main class="mx-auto max-w-6xl px-4 sm:px-6 py-12 space-y-6">
+
+    <!-- CARD 1: 4-Chat Model Routing Flow (Full Width) -->
+    <section id="flow" class="bento-card p-5 sm:p-6 scroll-mt-20">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-mono text-[11px] uppercase tracking-wider text-accentBright">01 / Pipeline</span>
+            <span class="font-mono text-[11px] text-inkFaint">· press 1–4</span>
+          </div>
+          <h2 class="mt-1 text-lg font-semibold tracking-tight text-ink">4-Chat Model Routing Flow</h2>
+        </div>
+        <div class="flex items-center gap-2 text-xs font-mono text-inkMuted">
+          <span class="inline-flex items-center gap-1.5 rounded border border-borderHairline bg-canvas px-2 py-1">
+            <span class="h-1.5 w-1.5 rounded-full bg-accentBright"></span> Chat
+          </span>
+          <span class="inline-flex items-center gap-1.5 rounded border border-borderHairline bg-canvas px-2 py-1">
+            <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span> Test / Review
+          </span>
+          <span class="inline-flex items-center gap-1.5 rounded border border-borderHairline bg-canvas px-2 py-1">
+            <span class="h-1.5 w-1.5 rounded-full bg-zinc-400"></span> Doc / Output
+          </span>
+        </div>
+      </div>
+
+      <!-- Interactive Pipeline Nodes -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-3" id="chatPipelineNodes">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Active Node Inspector + Visual Loop Strip -->
+      <div class="mt-4 grid grid-cols-1 lg:grid-cols-3 gap-3">
+        <div class="lg:col-span-2 rounded-md border border-borderHairline bg-canvas p-4" id="chatNodeDetail">
+          <!-- Populated by JS -->
+        </div>
+        <div class="rounded-md border border-borderHairline bg-canvas p-4 flex flex-col justify-between gap-3">
+          <div>
+            <div class="font-mono text-[11px] uppercase tracking-wider text-inkFaint mb-2">Execution Loops</div>
+            <div class="space-y-2.5 text-xs">
+              <div class="flex items-start gap-2.5">
+                <span class="mt-0.5 font-mono text-[11px] text-accentBright border border-accent/30 bg-accent/10 rounded px-1.5 py-0.5 shrink-0">Loop A</span>
+                <div>
+                  <div class="font-medium text-ink">Sub-step iteration</div>
+                  <div class="text-inkMuted mt-0.5">Stays inside the same Chat 3 session with a 2-min smoke test per sub-step.</div>
+                </div>
+              </div>
+              <div class="flex items-start gap-2.5">
+                <span class="mt-0.5 font-mono text-[11px] text-emerald-400 border border-emerald-500/30 bg-emerald-500/10 rounded px-1.5 py-0.5 shrink-0">Loop B</span>
+                <div>
+                  <div class="font-medium text-ink">Bug ticket feedback (4 → 3)</div>
+                  <div class="text-inkMuted mt-0.5">Failed PRD checks return to Chat 3 as short tickets: failing check, expected, actual.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="border-t border-borderSubtle pt-2.5 flex items-center justify-between font-mono text-[11px] text-inkFaint">
+            <span>Single source of truth</span>
+            <span class="text-inkMuted">repo/docs/</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Row 2: PRD Skeleton (left) + Milestones / Vertical Slices (right) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- CARD 2: Fixed PRD Skeleton Checklist -->
+      <section id="prd" class="lg:col-span-5 bento-card p-5 sm:p-6 flex flex-col scroll-mt-20">
+        <div class="flex items-start justify-between gap-2 mb-4">
+          <div>
+            <span class="font-mono text-[11px] uppercase tracking-wider text-accentBright">02 / Specification</span>
+            <h2 class="mt-1 text-lg font-semibold tracking-tight text-ink">Fixed PRD Skeleton</h2>
+            <p class="mt-1 text-xs text-inkMuted">Lean means only what changes a decision. AI may add sections, never remove core ones.</p>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="font-mono text-sm font-semibold text-ink" id="prdCounter">0/10</div>
+            <button id="resetPrdBtn" type="button" class="font-mono text-[10px] text-inkFaint hover:text-inkMuted ui-transition">reset</button>
+          </div>
+        </div>
+
+        <!-- Progress bar -->
+        <div class="h-1 w-full rounded bg-canvas overflow-hidden mb-4 border border-borderHairline">
+          <div id="prdProgressBar" class="h-full bg-accent ui-transition" style="width: 0%;"></div>
+        </div>
+
+        <!-- 10-item checklist -->
+        <ul class="space-y-1.5 flex-1" id="prdChecklist">
+          <!-- Rendered by JS -->
+        </ul>
+
+        <div class="mt-4 pt-3 border-t border-borderSubtle flex items-center justify-between text-[11px] font-mono text-inkFaint">
+          <span>Chat 1 exit checklist</span>
+          <span class="text-inkMuted">docs/PRD.md</span>
+        </div>
+      </section>
+
+      <!-- CARD 3: Vertical Slices vs Layers + Milestone Entry Format -->
+      <section id="milestones" class="lg:col-span-7 bento-card p-5 sm:p-6 flex flex-col scroll-mt-20">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <span class="font-mono text-[11px] uppercase tracking-wider text-accentBright">03 / Delivery</span>
+            <h2 class="mt-1 text-lg font-semibold tracking-tight text-ink">Vertical Slices vs. Layers</h2>
+            <p class="mt-1 text-xs text-inkMuted">“When this is done, can I run it and see it do something real?” If not, it is a layer.</p>
+          </div>
+          <!-- View Switcher -->
+          <div class="inline-flex rounded-md border border-borderHairline bg-canvas p-0.5 self-start sm:self-auto" role="tablist">
+            <button type="button" data-slice-tab="all" class="slice-tab px-2.5 py-1 text-xs font-medium rounded ui-transition bg-surface text-ink">Both</button>
+            <button type="button" data-slice-tab="slices" class="slice-tab px-2.5 py-1 text-xs font-medium rounded ui-transition text-inkMuted hover:text-ink">Slices</button>
+            <button type="button" data-slice-tab="layers" class="slice-tab px-2.5 py-1 text-xs font-medium rounded ui-transition text-inkMuted hover:text-ink">Layers</button>
+          </div>
+        </div>
+
+        <!-- Comparison Table -->
+        <div class="overflow-x-auto rounded-md border border-borderHairline bg-canvas">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-borderHairline text-inkFaint font-mono text-[11px]">
+                <th class="px-3.5 py-2.5 font-medium">Project</th>
+                <th class="px-3.5 py-2.5 font-medium col-layers">Layers (avoid)</th>
+                <th class="px-3.5 py-2.5 font-medium col-slices text-ink">Slices (use)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-borderHairline">
+              <tr class="hover:bg-surface/60 ui-transition">
+                <td class="px-3.5 py-3 font-medium text-ink whitespace-nowrap">Expense tracker</td>
+                <td class="px-3.5 py-3 text-inkFaint col-layers">Database, then backend, then screens</td>
+                <td class="px-3.5 py-3 text-inkMuted col-slices">Add one expense and see it in a list; add categories; monthly total; edit and delete</td>
+              </tr>
+              <tr class="hover:bg-surface/60 ui-transition">
+                <td class="px-3.5 py-3 font-medium text-ink whitespace-nowrap">Scraping pipeline</td>
+                <td class="px-3.5 py-3 text-inkFaint col-layers">All scrapers, then cleaning, then export</td>
+                <td class="px-3.5 py-3 text-inkMuted col-slices">One page to one Excel row; a full site; proxies; a second site</td>
+              </tr>
+              <tr class="hover:bg-surface/60 ui-transition">
+                <td class="px-3.5 py-3 font-medium text-ink whitespace-nowrap">Quiz app</td>
+                <td class="px-3.5 py-3 text-inkFaint col-layers">Question generator, then UI, then scoring</td>
+                <td class="px-3.5 py-3 text-inkMuted col-slices">One hardcoded question you can answer and score; AI questions; many questions; saved history</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Milestone Entry Format Code Block -->
+        <div class="mt-4 flex-1 flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-mono text-[11px] text-inkFaint">Milestone entry format</span>
+            <button
+              type="button"
+              data-copy-target="milestoneFormatCode"
+              class="copy-btn inline-flex items-center gap-1.5 rounded border border-borderHairline bg-canvas px-2 py-1 font-mono text-[11px] text-inkMuted hover:text-ink hover:border-white/20 ui-transition"
+            >
+              Copy format
+            </button>
+          </div>
+          <pre id="milestoneFormatCode" class="rounded-md border border-borderHairline bg-canvas p-3.5 font-mono text-xs text-inkMuted overflow-x-auto leading-relaxed"><code><span class="text-ink">Milestone 2:</span> [what it delivers, one sentence]
+<span class="text-ink">Sub-steps:</span>   2.1, 2.2, 2.3
+<span class="text-ink">Done when:</span>   3 to 5 pass/fail checks, run by hand
+<span class="text-ink">Time box:</span>    a few sessions, or one weekend</code></pre>
+          <p class="mt-2.5 text-[11px] text-inkFaint">
+            Tip: Write each deliverable as something you can see or do. <span class="text-inkMuted line-through">“Login code written”</span> → <span class="text-ink">“A user can sign up and see their dashboard.”</span>
+          </p>
+        </div>
+      </section>
+    </div>
+
+    <!-- CARD 4: Repository File Tree & Inspector -->
+    <section id="files" class="bento-card p-5 sm:p-6 scroll-mt-20">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+        <div>
+          <span class="font-mono text-[11px] uppercase tracking-wider text-accentBright">04 / Architecture</span>
+          <h2 class="mt-1 text-lg font-semibold tracking-tight text-ink">Repository File Tree</h2>
+          <p class="mt-1 text-xs text-inkMuted">One repo per project. Everything lives as plain markdown so any chat can read it next to the code.</p>
+        </div>
+        <span class="font-mono text-[11px] text-inkFaint border border-borderHairline bg-canvas px-2.5 py-1 rounded-md self-start sm:self-auto">
+          AGENTS.md replaces CLAUDE.md
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+        <!-- Left Tree -->
+        <div class="md:col-span-5 rounded-md border border-borderHairline bg-canvas p-3 font-mono text-xs" id="fileTreeList" role="tree">
+          <!-- Rendered by JS -->
+        </div>
+
+        <!-- Right Inspector -->
+        <div class="md:col-span-7 rounded-md border border-borderHairline bg-canvas p-5 flex flex-col justify-between" id="fileInspector">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- CARD 5: Working Rules & Kill Rules -->
+    <section id="rules" class="bento-card p-5 sm:p-6 scroll-mt-20">
+      <div class="mb-5">
+        <span class="font-mono text-[11px] uppercase tracking-wider text-accentBright">05 / Discipline</span>
+        <h2 class="mt-1 text-lg font-semibold tracking-tight text-ink">Working Rules & Kill Rules</h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3" id="rulesGrid">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- CARD 6: Interactive Starter Prompts Preview / Copy -->
+    <section id="prompts" class="bento-card p-5 sm:p-6 scroll-mt-20">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <div>
+          <span class="font-mono text-[11px] uppercase tracking-wider text-accentBright">06 / Starter Prompts</span>
+          <h2 class="mt-1 text-lg font-semibold tracking-tight text-ink">Copy-Paste Chat Starters</h2>
+          <p class="mt-1 text-xs text-inkMuted">Tuned specifically to your model routing: Gemini/Claude brainstorm, Gemini plan, Antigravity build, Claude review.</p>
+        </div>
+        <button
+          id="copyActivePromptBtn"
+          type="button"
+          class="inline-flex items-center gap-2 rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-ink hover:bg-accentBright ui-transition self-start sm:self-auto"
+        >
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span>Copy Prompt</span>
+        </button>
+      </div>
+
+      <!-- Prompt Tabs -->
+      <div class="flex flex-wrap gap-1.5 mb-3 border-b border-borderHairline pb-3" id="promptTabs" role="tablist">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Prompt Display -->
+      <div class="rounded-md border border-borderHairline bg-canvas p-4">
+        <div class="flex items-center justify-between mb-2 font-mono text-[11px] text-inkFaint">
+          <span id="promptTargetLabel">Target: Gemini + Claude</span>
+          <span id="promptOutputLabel">Output: docs/PRD.md</span>
+        </div>
+        <pre id="promptCodeDisplay" class="font-mono text-xs text-inkMuted whitespace-pre-wrap leading-relaxed"></pre>
+      </div>
+    </section>
+
+    <!-- CARD 7: Still Open / Roadmap Strip -->
+    <section class="bento-card px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5">
+        <span class="font-mono text-[11px] uppercase tracking-wider text-inkFaint border border-borderHairline bg-canvas px-2 py-1 rounded">Still Open</span>
+        <span class="text-xs text-inkMuted">Living guide. Decisions land here as the framework settles.</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-3 text-xs font-mono">
+        <span class="inline-flex items-center gap-1.5 rounded border border-borderHairline bg-canvas px-2.5 py-1 text-inkMuted">
+          <span class="h-1.5 w-1.5 rounded-full bg-zinc-500"></span> Version control (parked)
+        </span>
+        <span class="inline-flex items-center gap-1.5 rounded border border-borderHairline bg-canvas px-2.5 py-1 text-inkMuted">
+          <span class="h-1.5 w-1.5 rounded-full bg-accentBright"></span> Agents (after 2–3 manual runs)
+        </span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="mx-auto max-w-6xl px-4 sm:px-6 py-8 border-t border-borderHairline flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-inkFaint font-mono">
+    <span>AI Project Framework — Build Guide</span>
+    <span class="flex items-center gap-2">Press <span class="kbd">⌘K</span> to jump anywhere or copy a prompt</span>
+  </footer>
+
+  <!-- Command Menu Modal (⌘K / Ctrl+K) -->
+  <div id="cmdModal" class="fixed inset-0 z-50 hidden items-start justify-center pt-[14vh] px-4 cmd-backdrop" role="dialog" aria-modal="true" aria-label="Command menu">
+    <div class="w-full max-w-xl rounded-lg border border-borderHairline bg-surface overflow-hidden shadow-2xl">
+      <div class="flex items-center gap-3 border-b border-borderHairline px-4 py-3">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-inkFaint shrink-0">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <input
+          id="cmdInput"
+          type="text"
+          placeholder="Type a command or search sections, prompts, files..."
+          class="w-full bg-transparent text-sm text-ink placeholder-inkFaint focus:outline-none"
+          autocomplete="off"
+        />
+        <span class="kbd">Esc</span>
+      </div>
+      <div id="cmdResults" class="max-h-80 overflow-y-auto p-2 space-y-0.5">
+        <!-- Rendered by JS -->
+      </div>
+      <div class="border-t border-borderHairline px-4 py-2 flex items-center justify-between text-[11px] font-mono text-inkFaint bg-canvas/60">
+        <span class="flex items-center gap-3">
+          <span>↑↓ Navigate</span>
+          <span>↵ Select</span>
+        </span>
+        <span>AI Framework Quick Actions</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification (no alert/confirm) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 rounded-md border border-borderHairline bg-surface px-3.5 py-2 text-xs font-mono text-ink shadow-lg">
+    <span class="h-1.5 w-1.5 rounded-full bg-accentBright"></span>
+    <span id="toastMsg">Copied to clipboard</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DATA
+    // =========================================================================
+    const CHAT_PIPELINE = [
+      {
+        id: 1,
+        title: 'Brainstorm',
+        model: 'Gemini + Claude',
+        badge: 'DOC',
+        badgeColor: 'text-zinc-300 border-zinc-600/50 bg-zinc-500/10',
+        output: 'docs/PRD.md',
+        summary: 'Red-team the idea. Output is a PRD, nothing else.',
+        detail: 'Challenge assumptions, cut scope early, and run the 10-point core PRD skeleton. Every "done when" check must be written before Chat 2 starts.',
+        shortcut: '1',
+      },
+      {
+        id: 2,
+        title: 'Plan',
+        model: 'Gemini',
+        badge: 'DOC',
+        badgeColor: 'text-zinc-300 border-zinc-600/50 bg-zinc-500/10',
+        output: 'docs/MILESTONES.md',
+        summary: 'Turns the PRD into milestones with deliverables and checks.',
+        detail: 'Breaks work into vertical slices—thin runnable paths through the whole system—each with sub-steps, 3–5 manual pass/fail checks, and a time box.',
+        shortcut: '2',
+      },
+      {
+        id: 3,
+        title: 'Build',
+        model: 'Google Antigravity',
+        badge: 'CHAT',
+        badgeColor: 'text-accentBright border-accent/40 bg-accent/15',
+        output: 'src/ + demo',
+        summary: 'One fresh chat per milestone. Sub-steps stay in the same chat.',
+        detail: 'Reads AGENTS.md, the PRD, current milestone, and latest handoff file. Runs a 2-minute smoke test per sub-step. Mid-build ideas go to BACKLOG.md.',
+        shortcut: '3',
+      },
+      {
+        id: 4,
+        title: 'Review',
+        model: 'Claude',
+        badge: 'AUDIT',
+        badgeColor: 'text-emerald-400 border-emerald-500/40 bg-emerald-500/10',
+        output: 'Pass / Bug Tickets',
+        summary: 'Strictly the auditor, checking actual code against the PRD.',
+        detail: 'Cross-model review with a narrow question: "Which acceptance checks are met, partial, or missing?" Failures return to Chat 3 as short tickets.',
+        shortcut: '4',
+      },
+    ];
+
+    const PRD_ITEMS = [
+      { id: 1, title: 'Overview and concept', desc: 'What this is, in a short paragraph.', neverNA: false },
+      { id: 2, title: 'Problem and user', desc: 'What hurts today, and who uses it (you, others later).', neverNA: false },
+      { id: 3, title: 'Goals and success', desc: 'What “it worked” looks like, with one measurable check.', neverNA: false },
+      { id: 4, title: 'Non-goals', desc: 'What this version will not build.', neverNA: true },
+      { id: 5, title: 'Scope check', desc: 'Does it fit current scope? If not, idea graveyard.', neverNA: true },
+      { id: 6, title: 'MVP features + “done when”', desc: 'Checks run by hand. Become milestone & Chat 4 tests.', neverNA: true },
+      { id: 7, title: 'Constraints', desc: 'Time, skills, budget, tools, stack.', neverNA: false },
+      { id: 8, title: 'Tunable variables', desc: 'Numbers to tweak (speeds, thresholds, timeouts).', neverNA: false },
+      { id: 9, title: 'Test plan', desc: 'How you will try it (e.g., playtest for a game).', neverNA: false },
+      { id: 10, title: 'Open questions', desc: 'Unknowns to settle before or during the build.', neverNA: false },
+    ];
+
+    const REPO_FILES = [
+      { path: 'README.md', indent: 0, isDir: false, stores: 'What the project is and how to run it.', changes: 'Once, then rarely' },
+      { path: 'AGENTS.md', indent: 0, isDir: false, highlight: true, stores: 'A 10–15 line brief any chat reads first: project in one line, current milestone, links to PRD, milestones, and latest handoff. Renamed from CLAUDE.md for multi-model/Antigravity use.', changes: 'Each milestone' },
+      { path: 'docs/', indent: 0, isDir: true, stores: 'All plain-markdown reference documents kept next to the code.', changes: 'Continuously' },
+      { path: 'docs/PRD.md', indent: 1, isDir: false, stores: 'The fixed reference: core 10-point skeleton plus any sections added for the project type.', changes: 'Only by deliberate decision' },
+      { path: 'docs/MILESTONES.md', indent: 1, isDir: false, stores: 'Each milestone: deliverable, sub-steps, done-when checks, time box, status. Notion mirrors this file one-way.', changes: 'Often' },
+      { path: 'docs/BACKLOG.md', indent: 1, isDir: false, stores: 'Parked ideas that stay out of the build chat.', changes: 'Any time' },
+      { path: 'docs/DECISIONS.md', indent: 1, isDir: false, stores: 'One line per choice and why X over Y (optional).', changes: 'When a choice is made' },
+      { path: 'docs/handoff/', indent: 1, isDir: true, stores: 'One file per handoff (e.g., 2026-12-27_M2.md). Strictly gotchas, dead ends, and exact next sub-step. A new chat reads only the latest.', changes: 'Each chat switch' },
+      { path: 'docs/demos/', indent: 1, isDir: true, stores: 'A screenshot or short recording per milestone.', changes: 'Each milestone' },
+      { path: 'src/', indent: 0, isDir: true, stores: 'The application source code.', changes: 'During the build' },
+      { path: 'tests/', indent: 0, isDir: true, stores: 'Automated tests if the project needs them.', changes: 'During the build' },
+    ];
+
+    const RULES = [
+      { tag: 'TEST', title: '2-min smoke test', desc: 'Per sub-step, full manual test per milestone. Checks written before building.' },
+      { tag: 'AUDIT', title: 'Narrow review', desc: 'Chat 4 (Claude) gets PRD + code and answers: met, partial, or missing?' },
+      { tag: 'BUGS', title: 'Short tickets', desc: 'Send failures to Chat 3 as: failing check, expected result, actual result.' },
+      { tag: 'GIT', title: 'VCS parked', desc: 'No git workflow for now. Keep handoff files + demos as milestone records.' },
+      { tag: 'SYNC', title: 'Notion mirror', desc: 'Visual only via MCP. Repo is source of truth; one-way sync per milestone.' },
+      { tag: 'KILL', title: '2x time-box rule', desc: 'If a milestone takes ~2x planned time, stop and split, shrink, or park it.' },
+      { tag: 'PARK', title: 'Parking lot', desc: 'New ideas during a build go into BACKLOG.md, never the build chat.' },
+      { tag: 'DEMO', title: 'Milestone demo', desc: 'Save a screenshot or short recording in docs/demos/ at each milestone.' },
+      { tag: 'RETRO', title: '3-line retro', desc: 'After each project: what worked, what wasted time, what to change here.' },
+      { tag: 'DISC', title: 'Full process', desc: 'Run all four chats on every project, even small ones, to keep discipline.' },
+    ];
+
+    const STARTER_PROMPTS = [
+      {
+        id: 1,
+        label: 'Chat 1: Brainstorm',
+        target: 'Gemini + Claude',
+        output: 'docs/PRD.md',
+        text: `You are my product red-team partner. Do NOT write code yet.
+
+Idea: [one paragraph describing the project]
+
+Your job:
+1. Challenge assumptions, spot hidden complexity, and cut scope ruthlessly.
+2. Output ONLY a lean docs/PRD.md using the fixed 10-section skeleton:
+   - Overview and concept
+   - Problem and user
+   - Goals and success (1 measurable check)
+   - Non-goals (NEVER N/A)
+   - Scope check (NEVER N/A)
+   - MVP features with manual "done when" checks (NEVER N/A)
+   - Constraints (time, skills, stack, tools)
+   - Tunable variables (no hardcoded numbers)
+   - Test plan
+   - Open questions
+3. End with a checklist confirming all 10 core sections are present and every "done when" check is filled in.`,
+      },
+      {
+        id: 2,
+        label: 'Chat 2: Plan',
+        target: 'Gemini',
+        output: 'docs/MILESTONES.md',
+        text: `Read docs/PRD.md and produce docs/MILESTONES.md. Do NOT write code.
+
+Rules:
+- Every milestone MUST be a vertical slice (a thin runnable path through the whole system), NOT a layer (e.g., avoid "all backend first").
+- Test each milestone against: "When this is done, can I run it and see it do something real?"
+- Use this exact format:
+
+Milestone N: [what it delivers, one sentence]
+Sub-steps:   N.1, N.2, N.3
+Done when:   3 to 5 pass/fail checks, run by hand
+Time box:    a few sessions, or one weekend
+
+- Also output the initial 10–15 line AGENTS.md brief pointing to PRD.md, MILESTONES.md, and the latest handoff.`,
+      },
+      {
+        id: 3,
+        label: 'Chat 3: Build',
+        target: 'Google Antigravity',
+        output: 'src/ + smoke test',
+        text: `Read AGENTS.md, docs/PRD.md, docs/MILESTONES.md, and the latest file in docs/handoff/ first.
+
+We are building: Milestone [N] — [deliverable].
+Stay inside this single chat for all sub-steps of Milestone [N].
+
+Rules:
+- Implement one sub-step at a time, then pause for my 2-minute smoke test.
+- Do NOT build features outside Milestone [N]; park any new ideas in docs/BACKLOG.md.
+- Keep tunable numbers in config/variables, not hardcoded.
+- When the milestone finishes, draft a short handoff file in docs/handoff/YYYY-MM-DD_M[N].md containing only gotchas, dead ends tried, and the exact next step.`,
+      },
+      {
+        id: 4,
+        label: 'Chat 4: Review',
+        target: 'Claude (Auditor)',
+        output: 'Pass / Bug Tickets',
+        text: `You are strictly the code auditor for this project. Do NOT rewrite the project.
+
+Attached: docs/PRD.md, current Milestone [N] acceptance checks, and the actual code in src/.
+
+Answer ONLY this narrow question:
+"For each 'done when' check in Milestone [N], is it MET, PARTIAL, or MISSING based strictly on the code?"
+
+For any PARTIAL or MISSING item, output a short bug ticket for the builder chat (Antigravity):
+- Failing check:
+- Expected result:
+- Actual result (referencing exact file/line):`,
+      },
+    ];
+
+    // =========================================================================
+    // STATE
+    // =========================================================================
+    let activeChatId = 3; // Default highlight on Antigravity Build
+    let activeFilePath = 'AGENTS.md';
+    let activePromptId = 1;
+    const store = {
+      get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+      set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+      remove(k) { try { localStorage.removeItem(k); } catch (e) {} },
+    };
+    function loadChecked() {
+      try {
+        const v = JSON.parse(store.get('prdChecked') || '[]');
+        return new Set(Array.isArray(v) ? v : []);
+      } catch (e) { return new Set(); }
+    }
+    let prdChecked = loadChecked();
+    let cmdSelectedIdx = 0;
+    let pendingGKey = false;
+
+    // =========================================================================
+    // UTILITY: Toast & Safe Clipboard Copy
+    // =========================================================================
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 1800);
+    }
+
+    function legacyCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    function copyText(text, label = 'Copied to clipboard') {
+      const done = (ok) => showToast(ok ? label : 'Copy failed');
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => done(true), () => done(legacyCopy(text)));
+      } else {
+        done(legacyCopy(text));
+      }
+    }
+
+    // =========================================================================
+    // RENDER: 4-Chat Pipeline
+    // =========================================================================
+    function renderPipeline() {
+      const nodesEl = document.getElementById('chatPipelineNodes');
+      nodesEl.innerHTML = CHAT_PIPELINE.map((c) => {
+        const isActive = c.id === activeChatId;
+        return `
+          <button
+            type="button"
+            data-chat-id="${c.id}"
+            class="chat-node text-left rounded-md border p-4 ui-transition focus:outline-none focus:ring-1 focus:ring-accent ${
+              isActive
+                ? 'border-accent bg-accent/10'
+                : 'border-borderHairline bg-canvas hover:border-white/20 hover:bg-surface'
+            }"
+          >
+            <div class="flex items-center justify-between mb-2.5">
+              <span class="font-mono text-[11px] font-medium ${isActive ? 'text-accentBright' : 'text-inkFaint'}">CHAT 0${c.id}</span>
+              <span class="kbd">${c.shortcut}</span>
+            </div>
+            <div class="text-sm font-semibold text-ink">${c.title}</div>
+            <div class="mt-1 font-mono text-[11px] text-inkMuted">${c.model}</div>
+            <div class="mt-3 flex items-center justify-between gap-2">
+              <span class="inline-flex rounded border px-1.5 py-0.5 font-mono text-[10px] ${c.badgeColor}">${c.badge}</span>
+              <span class="font-mono text-[10px] text-inkFaint truncate">${c.output}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      const active = CHAT_PIPELINE.find((c) => c.id === activeChatId);
+      document.getElementById('chatNodeDetail').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div class="flex items-center gap-2">
+            <span class="font-mono text-xs text-accentBright">Chat ${active.id}: ${active.title}</span>
+            <span class="text-inkFaint">·</span>
+            <span class="font-mono text-xs text-inkMuted">${active.model}</span>
+          </div>
+          <span class="font-mono text-[11px] text-inkFaint">Output → <span class="text-ink">${active.output}</span></span>
+        </div>
+        <p class="text-sm font-medium text-ink">${active.summary}</p>
+        <p class="mt-2 text-xs text-inkMuted leading-relaxed">${active.detail}</p>
+      `;
+
+      nodesEl.querySelectorAll('.chat-node').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeChatId = Number(btn.dataset.chatId);
+          renderPipeline();
+        });
+      });
+    }
+
+    // =========================================================================
+    // RENDER: PRD Checklist
+    // =========================================================================
+    function renderPrd() {
+      const list = document.getElementById('prdChecklist');
+      list.innerHTML = PRD_ITEMS.map((item) => {
+        const checked = prdChecked.has(item.id);
+        return `
+          <li>
+            <label class="flex items-start gap-3 rounded-md border border-borderHairline bg-canvas px-3 py-2 cursor-pointer hover:border-white/20 ui-transition">
+              <input
+                type="checkbox"
+                data-prd-id="${item.id}"
+                class="prd-check mt-0.5 h-4 w-4 shrink-0 appearance-none rounded border border-zinc-600 bg-surface cursor-pointer ui-transition"
+                ${checked ? 'checked' : ''}
+              />
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="font-mono text-[11px] text-inkFaint">${String(item.id).padStart(2, '0')}</span>
+                  <span class="text-xs font-medium ${checked ? 'text-inkMuted line-through' : 'text-ink'}">${item.title}</span>
+                  ${item.neverNA ? '<span class="font-mono text-[10px] rounded border border-accent/40 bg-accent/15 text-accentBright px-1.5 py-0.2">NEVER N/A</span>' : ''}
+                </div>
+                <div class="text-[11px] text-inkFaint mt-0.5">${item.desc}</div>
+              </div>
+            </label>
+          </li>
+        `;
+      }).join('');
+
+      const count = prdChecked.size;
+      document.getElementById('prdCounter').textContent = `${count}/10`;
+      document.getElementById('prdProgressBar').style.width = `${(count / 10) * 100}%`;
+
+      list.querySelectorAll('.prd-check').forEach((cb) => {
+        cb.addEventListener('change', (e) => {
+          const id = Number(e.target.dataset.prdId);
+          if (e.target.checked) prdChecked.add(id);
+          else prdChecked.delete(id);
+          store.set('prdChecked', JSON.stringify([...prdChecked]));
+          renderPrd();
+        });
+      });
+    }
+
+    // =========================================================================
+    // RENDER: File Tree & Inspector
+    // =========================================================================
+    function renderFileTree() {
+      const treeEl = document.getElementById('fileTreeList');
+      treeEl.innerHTML = `<div class="text-inkFaint px-2 py-1 mb-1">project-name/</div>` +
+        REPO_FILES.map((f) => {
+          const isActive = f.path === activeFilePath;
+          const pad = f.indent === 1 ? 'pl-6' : 'pl-3';
+          const name = f.path.includes('/') && !f.isDir ? f.path.split('/').pop() : f.path;
+          return `
+            <button
+              type="button"
+              data-file-path="${f.path}"
+              class="file-tree-btn w-full flex items-center justify-between gap-2 ${pad} pr-2.5 py-1.5 rounded text-left ui-transition ${
+                isActive ? 'bg-accent/15 text-ink border border-accent/35' : 'text-inkMuted hover:bg-surface hover:text-ink border border-transparent'
+              }"
+            >
+              <span class="flex items-center gap-2 truncate">
+                <span class="${f.isDir ? 'text-accentBright' : 'text-inkFaint'}">${f.isDir ? '▸' : '·'}</span>
+                <span class="${f.highlight ? 'text-ink font-medium' : ''}">${name}</span>
+              </span>
+              ${f.highlight ? '<span class="text-[9px] text-accentBright border border-accent/30 bg-accent/10 rounded px-1">UPDATED</span>' : ''}
+            </button>
+          `;
+        }).join('');
+
+      const active = REPO_FILES.find((f) => f.path === activeFilePath);
+      document.getElementById('fileInspector').innerHTML = `
+        <div>
+          <div class="flex items-center justify-between gap-2 border-b border-borderHairline pb-3 mb-4">
+            <span class="font-mono text-sm font-medium text-ink">project-name/${active.path}</span>
+            <span class="font-mono text-[10px] rounded border border-borderHairline bg-surface px-2 py-0.5 text-inkMuted">${active.isDir ? 'DIRECTORY' : 'FILE'}</span>
+          </div>
+          <div class="space-y-4">
+            <div>
+              <div class="font-mono text-[11px] uppercase tracking-wider text-inkFaint mb-1">What it stores</div>
+              <p class="text-sm text-inkMuted leading-relaxed">${active.stores}</p>
+            </div>
+            <div>
+              <div class="font-mono text-[11px] uppercase tracking-wider text-inkFaint mb-1">When it changes</div>
+              <span class="inline-flex rounded-md border border-borderHairline bg-surface px-2.5 py-1 font-mono text-xs text-ink">${active.changes}</span>
+            </div>
+          </div>
+        </div>
+        <div class="mt-6 pt-3 border-t border-borderSubtle flex items-center justify-between text-[11px] font-mono text-inkFaint">
+          <span>Repo = single source of truth</span>
+          <span>Notion = one-way mirror</span>
+        </div>
+      `;
+
+      treeEl.querySelectorAll('.file-tree-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeFilePath = btn.dataset.filePath;
+          renderFileTree();
+        });
+      });
+    }
+
+    // =========================================================================
+    // RENDER: Rules Grid
+    // =========================================================================
+    function renderRules() {
+      document.getElementById('rulesGrid').innerHTML = RULES.map((r) => `
+        <div class="rounded-md border border-borderHairline bg-canvas p-3.5 hover:border-white/20 ui-transition flex flex-col justify-between gap-2">
+          <div>
+            <span class="inline-block font-mono text-[10px] tracking-wider text-accentBright border border-accent/30 bg-accent/10 rounded px-1.5 py-0.5 mb-2">${r.tag}</span>
+            <h3 class="text-xs font-semibold text-ink">${r.title}</h3>
+            <p class="mt-1 text-[11px] text-inkMuted leading-relaxed">${r.desc}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // RENDER: Starter Prompts
+    // =========================================================================
+    function renderPrompts() {
+      const tabsEl = document.getElementById('promptTabs');
+      tabsEl.innerHTML = STARTER_PROMPTS.map((p) => {
+        const isActive = p.id === activePromptId;
+        return `
+          <button
+            type="button"
+            data-prompt-id="${p.id}"
+            class="prompt-tab px-3 py-1.5 rounded-md text-xs font-medium ui-transition border ${
+              isActive
+                ? 'border-accent bg-accent/15 text-ink'
+                : 'border-borderHairline bg-canvas text-inkMuted hover:text-ink hover:border-white/20'
+            }"
+          >${p.label}</button>
+        `;
+      }).join('');
+
+      const active = STARTER_PROMPTS.find((p) => p.id === activePromptId);
+      document.getElementById('promptTargetLabel').textContent = `Target: ${active.target}`;
+      document.getElementById('promptOutputLabel').textContent = `Output: ${active.output}`;
+      document.getElementById('promptCodeDisplay').textContent = active.text;
+
+      tabsEl.querySelectorAll('.prompt-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activePromptId = Number(btn.dataset.promptId);
+          renderPrompts();
+        });
+      });
+    }
+
+    // =========================================================================
+    // COMMAND MENU (⌘K / Ctrl+K)
+    // =========================================================================
+    const COMMANDS = [
+      { group: 'Navigate', label: 'Jump to 4-Chat Pipeline', shortcut: 'G F', action: () => location.hash = '#flow' },
+      { group: 'Navigate', label: 'Jump to Fixed PRD Skeleton', shortcut: 'G P', action: () => location.hash = '#prd' },
+      { group: 'Navigate', label: 'Jump to Vertical Slices vs. Layers', shortcut: 'G M', action: () => location.hash = '#milestones' },
+      { group: 'Navigate', label: 'Jump to Repository File Tree', shortcut: '', action: () => location.hash = '#files' },
+      { group: 'Navigate', label: 'Jump to Working Rules & Kill Rules', shortcut: '', action: () => location.hash = '#rules' },
+      { group: 'Navigate', label: 'Jump to Starter Prompts', shortcut: '', action: () => location.hash = '#prompts' },
+      { group: 'Copy Prompt', label: 'Copy Chat 1: Brainstorm Prompt (Gemini + Claude)', shortcut: '↵', action: () => copyText(STARTER_PROMPTS[0].text, 'Chat 1 prompt copied') },
+      { group: 'Copy Prompt', label: 'Copy Chat 2: Plan Prompt (Gemini)', shortcut: '↵', action: () => copyText(STARTER_PROMPTS[1].text, 'Chat 2 prompt copied') },
+      { group: 'Copy Prompt', label: 'Copy Chat 3: Build Prompt (Antigravity)', shortcut: '↵', action: () => copyText(STARTER_PROMPTS[2].text, 'Chat 3 prompt copied') },
+      { group: 'Copy Prompt', label: 'Copy Chat 4: Review Prompt (Claude)', shortcut: '↵', action: () => copyText(STARTER_PROMPTS[3].text, 'Chat 4 prompt copied') },
+      { group: 'Copy Format', label: 'Copy Milestone Entry Format', shortcut: '↵', action: () => copyText(document.getElementById('milestoneFormatCode').innerText, 'Milestone format copied') },
+      { group: 'Inspect', label: 'Inspect AGENTS.md (updated brief)', shortcut: '', action: () => { activeFilePath = 'AGENTS.md'; renderFileTree(); location.hash = '#files'; } },
+    ];
+
+    function getFilteredCommands() {
+      const q = document.getElementById('cmdInput').value.trim().toLowerCase();
+      if (!q) return COMMANDS;
+      return COMMANDS.filter((c) => c.label.toLowerCase().includes(q) || c.group.toLowerCase().includes(q));
+    }
+
+    function renderCmdResults() {
+      const items = getFilteredCommands();
+      const container = document.getElementById('cmdResults');
+      if (items.length === 0) {
+        container.innerHTML = `<div class="px-3 py-6 text-center text-xs text-inkFaint font-mono">No matching commands</div>`;
+        return;
+      }
+      if (cmdSelectedIdx >= items.length) cmdSelectedIdx = 0;
+
+      container.innerHTML = items.map((c, idx) => `
+        <button
+          type="button"
+          data-cmd-idx="${idx}"
+          class="cmd-item w-full flex items-center justify-between rounded-md px-3 py-2 text-left text-xs ui-transition ${
+            idx === cmdSelectedIdx ? 'bg-accent/20 text-ink border border-accent/40' : 'text-inkMuted hover:bg-canvas border border-transparent'
+          }"
+        >
+          <span class="flex items-center gap-2.5 truncate">
+            <span class="font-mono text-[10px] text-inkFaint uppercase w-20 shrink-0">${c.group}</span>
+            <span class="truncate">${c.label}</span>
+          </span>
+          ${c.shortcut ? `<span class="kbd ml-2">${c.shortcut}</span>` : ''}
+        </button>
+      `).join('');
+
+      container.querySelectorAll('.cmd-item').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = items[Number(btn.dataset.cmdIdx)];
+          if (item) {
+            closeCmdModal();
+            item.action();
+          }
+        });
+      });
+    }
+
+    function openCmdModal() {
+      const modal = document.getElementById('cmdModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      const input = document.getElementById('cmdInput');
+      input.value = '';
+      cmdSelectedIdx = 0;
+      renderCmdResults();
+      setTimeout(() => input.focus(), 10);
+    }
+
+    function closeCmdModal() {
+      const modal = document.getElementById('cmdModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // EVENT WIRING
+    // =========================================================================
+    document.getElementById('openCmdBtn').addEventListener('click', openCmdModal);
+    document.getElementById('heroCmdBtn').addEventListener('click', openCmdModal);
+    document.getElementById('cmdModal').addEventListener('click', (e) => {
+      if (e.target.id === 'cmdModal') closeCmdModal();
+    });
+    document.getElementById('cmdInput').addEventListener('input', () => {
+      cmdSelectedIdx = 0;
+      renderCmdResults();
+    });
+
+    // Reset PRD checklist
+    document.getElementById('resetPrdBtn').addEventListener('click', () => {
+      prdChecked.clear();
+      store.remove('prdChecked');
+      renderPrd();
+      showToast('PRD checklist reset');
+    });
+
+    // Copy active prompt
+    document.getElementById('copyActivePromptBtn').addEventListener('click', () => {
+      const active = STARTER_PROMPTS.find((p) => p.id === activePromptId);
+      copyText(active.text, `${active.label} copied`);
+    });
+
+    // Generic copy buttons
+    document.querySelectorAll('.copy-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = document.getElementById(btn.dataset.copyTarget);
+        if (target) copyText(target.innerText, 'Milestone format copied');
+      });
+    });
+
+    // Slice / Layer switcher
+    document.querySelectorAll('.slice-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const mode = tab.dataset.sliceTab;
+        document.querySelectorAll('.slice-tab').forEach((t) => {
+          t.classList.remove('bg-surface', 'text-ink');
+          t.classList.add('text-inkMuted');
+        });
+        tab.classList.add('bg-surface', 'text-ink');
+        tab.classList.remove('text-inkMuted');
+
+        document.querySelectorAll('.col-layers').forEach((el) => {
+          el.style.display = mode === 'slices' ? 'none' : '';
+        });
+        document.querySelectorAll('.col-slices').forEach((el) => {
+          el.style.display = mode === 'layers' ? 'none' : '';
+        });
+      });
+    });
+
+    // Keyboard Shortcuts
+    document.addEventListener('keydown', (e) => {
+      const modalOpen = !document.getElementById('cmdModal').classList.contains('hidden');
+      const isTyping = ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName);
+
+      // Cmd+K / Ctrl+K
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        modalOpen ? closeCmdModal() : openCmdModal();
+        return;
+      }
+
+      if (modalOpen) {
+        const items = getFilteredCommands();
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          closeCmdModal();
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          cmdSelectedIdx = (cmdSelectedIdx + 1) % Math.max(items.length, 1);
+          renderCmdResults();
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          cmdSelectedIdx = (cmdSelectedIdx - 1 + Math.max(items.length, 1)) % Math.max(items.length, 1);
+          renderCmdResults();
+        } else if (e.key === 'Enter' && items[cmdSelectedIdx]) {
+          e.preventDefault();
+          const chosen = items[cmdSelectedIdx];
+          closeCmdModal();
+          chosen.action();
+        }
+        return;
+      }
+
+      if (isTyping) return;
+
+      // 1-4 switch chat node
+      if (['1', '2', '3', '4'].includes(e.key)) {
+        activeChatId = Number(e.key);
+        renderPipeline();
+        return;
+      }
+
+      // G + F / P / M chord navigation
+      if (e.key.toLowerCase() === 'g') {
+        pendingGKey = true;
+        setTimeout(() => { pendingGKey = false; }, 900);
+        return;
+      }
+      if (pendingGKey) {
+        const k = e.key.toLowerCase();
+        if (k === 'f') location.hash = '#flow';
+        if (k === 'p') location.hash = '#prd';
+        if (k === 'm') location.hash = '#milestones';
+        pendingGKey = false;
+      }
+    });
+
+    // Initial Render
+    renderPipeline();
+    renderPrd();
+    renderFileTree();
+    renderRules();
+    renderPrompts();
+  </script>
+</body>
+</html>
