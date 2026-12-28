@@ -1,5 +1,7 @@
 # Lean MDD
 
+> **Last GitHub update:** 2026-12-28 (commit `3097e48`, v0.3)
+
 A lightweight, output-gated Markdown-Driven Development (MDD) workflow for building software with AI across five stages (**Spec → Plan → Contract → Build → Audit**).
 
 ## Files
