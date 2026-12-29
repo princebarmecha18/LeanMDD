@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lean MDD Playbook — v0.3</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --surface-subtle: #f4f4f5;
+      --ink: #111111;
+      --ink-muted: #52525b;
+      --ink-faint: #71717a;
+      --border: #e4e4e7;
+      --border-strong: #d4d4d8;
+      --accent: #0055ff;
+      --accent-subtle: #eef4ff;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --max-w: 820px;
+      --radius: 4px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 15px;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 64px 24px 120px;
+    }
+
+    /* Header */
+    header {
+      padding-bottom: 40px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 48px;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      margin-bottom: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .meta-row span strong {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin: 0 0 16px;
+    }
+
+    .lead {
+      font-size: 0.95rem;
+      color: var(--ink-muted);
+      margin: 0;
+      max-width: 68ch;
+    }
+
+    /* Table of Contents */
+    nav.toc {
+      margin-bottom: 56px;
+      padding: 20px 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .toc-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-faint);
+      margin: 0 0 12px;
+      font-weight: 600;
+    }
+
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 8px 24px;
+    }
+
+    .toc-list a {
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 0.85rem;
+      display: inline-block;
+      padding: 2px 0;
+      border-bottom: 1px solid transparent;
+      transition: color 120ms ease, border-color 120ms ease;
+    }
+
+    .toc-list a:hover {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    /* Sections */
+    section {
+      margin-bottom: 64px;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin: 0 0 20px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h2 .sec-num {
+      color: var(--accent);
+      margin-right: 6px;
+    }
+
+    h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin: 32px 0 12px;
+      color: var(--ink);
+    }
+
+    p {
+      margin: 0 0 16px;
+      font-size: 0.92rem;
+    }
+
+    ul, ol {
+      margin: 0 0 20px;
+      padding-left: 22px;
+      font-size: 0.92rem;
+    }
+
+    li {
+      margin-bottom: 8px;
+    }
+
+    li strong {
+      font-weight: 600;
+    }
+
+    a {
+      color: var(--accent);
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.86em;
+      background: var(--surface-subtle);
+      padding: 2px 5px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0 24px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-subtle);
+      font-weight: 600;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Code blocks & Copy button */
+    .code-block {
+      position: relative;
+      margin: 16px 0 28px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-subtle);
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+    }
+
+    .copy-btn {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 3px;
+      padding: 3px 10px;
+      cursor: pointer;
+      transition: border-color 120ms ease, color 120ms ease, background 120ms ease;
+    }
+
+    .copy-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .copy-btn.copied {
+      border-color: var(--accent);
+      background: var(--accent-subtle);
+      color: var(--accent);
+    }
+
+    pre {
+      margin: 0;
+      padding: 18px 16px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.6;
+      color: var(--ink);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Callout */
+    .note {
+      padding: 14px 18px;
+      border-left: 3px solid var(--accent);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+      margin: 20px 0 24px;
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 80px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--ink-faint);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 40px 16px 80px;
+      }
+      h1 {
+        font-size: 1.55rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="meta-row">
+        <span><strong>v0.3</strong></span>
+        <span>Updated: 2026-12-28</span>
+        <span>Status: Living document</span>
+      </div>
+      <h1>Lean MDD Playbook</h1>
+      <p class="lead">
+        Plain Markdown files act as the contract between your intent and the AI. Stages are defined by the artifact on disk and its pass gate—one model specs, another plans, another builds, a separate model audits—so no model grades its own homework.
+      </p>
+    </header>
+
+    <nav class="toc" aria-label="Table of contents">
+      <div class="toc-title">Contents</div>
+      <ol class="toc-list">
+        <li><a href="#s1">1. Output-Based Stages</a></li>
+        <li><a href="#s2">2. Repo Layout &amp; Context</a></li>
+        <li><a href="#s3">3. Single Spec (docs/PRD.md)</a></li>
+        <li><a href="#s4">4. Vertical Slices &amp; Milestones</a></li>
+        <li><a href="#s5">5. Working Rules &amp; Guardrails</a></li>
+        <li><a href="#s6">6. Greenfield vs. Brownfield</a></li>
+        <li><a href="#s7">7. Universal AGENTS.md</a></li>
+        <li><a href="#s8">8. Prompts &amp; Skills</a></li>
+        <li><a href="#s9">9. Open Items &amp; Changelog</a></li>
+      </ol>
+    </nav>
+
+    <!-- 1 -->
+    <section id="s1">
+      <h2><span class="sec-num">01</span> Output-Based Stages</h2>
+      <p>
+        Every project moves through five artifact-gated stages, even small ones, to keep the habit sharp. Two tight loops govern execution: the sub-step smoke-test loop inside Build, and the failing-check bug-ticket loop from Audit back to Build.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Stage</th>
+              <th>Tool / Model</th>
+              <th>Input</th>
+              <th>Artifact on Disk</th>
+              <th>Pass Gate</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Spec</strong></td>
+              <td>Gemini or Claude</td>
+              <td>Raw idea + constraints <em>(or existing code)</em></td>
+              <td><code>docs/PRD.md</code> + append-only <code>docs/BACKLOG.md</code></td>
+              <td>All 10 core sections present, <code>F1</code>/<code>F1.1</code> IDs locked, zero <code>Blocking</code> open questions</td>
+            </tr>
+            <tr>
+              <td><strong>Plan</strong></td>
+              <td>Gemini</td>
+              <td><code>docs/PRD.md</code></td>
+              <td><code>docs/MILESTONES.md</code></td>
+              <td>Vertical slices only, <code>Done when</code> checks copied by <code>F</code> ID, time boxes set</td>
+            </tr>
+            <tr>
+              <td><strong>Contract</strong></td>
+              <td>Gemini <em>(or setup)</em></td>
+              <td><code>docs/PRD.md</code> + <code>docs/MILESTONES.md</code></td>
+              <td><code>AGENTS.md</code> (project root)</td>
+              <td>6-line Project Context header filled in + universal Work Ethic block present</td>
+            </tr>
+            <tr>
+              <td><strong>Build</strong></td>
+              <td>Google Antigravity <em>(or Gemini)</em></td>
+              <td><code>AGENTS.md</code>, <code>docs/PRD.md</code>, <code>docs/MILESTONES.md</code>, latest <code>docs/handoff/</code></td>
+              <td>Working <code>src/</code> + <code>docs/handoff/YYYY-MM-DD_M&lt;N&gt;.md</code> + <code>docs/demos/</code></td>
+              <td>2-min smoke test per sub-step; manual sign-off per milestone</td>
+            </tr>
+            <tr>
+              <td><strong>Audit</strong></td>
+              <td>Claude <em>(auditor only)</em></td>
+              <td><code>docs/PRD.md</code>, <code>docs/MILESTONES.md</code>, live tree + <code>src/</code></td>
+              <td><code>Met / Partial / Missing</code> table + bug tickets</td>
+              <td>All milestone <code>F</code>-ID checks <code>Met</code>; no blocking tickets</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section id="s2">
+      <h2><span class="sec-num">02</span> Repository Layout &amp; File Context Strategy</h2>
+      <p>
+        One folder per project. Everything an AI needs sits beside the code in plain Markdown so you can swap tools or models later with minimal friction. Keep filenames consistent across all repos (<code>docs/PRD.md</code>, never <code>BRD.md</code>).
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span>Directory tree</span>
+        </div>
+        <pre>&lt;project-name&gt;/
+  README.md                 what it is and how to run it
+  AGENTS.md                 universal Work Ethic + 6-line Project Context header
+  docs/
+    PRD.md                  single spec file (Baseline + 10 core sections, F-IDs)
+    MILESTONES.md           vertical slices, F-ID checks, status (mirrored to Notion)
+    BACKLOG.md              append-only parked ideas kept out of Build
+    DECISIONS.md            one line per non-obvious choice and why
+    handoff/                YYYY-MM-DD_M&lt;N&gt;.md (latest only for new sessions)
+    demos/                  screenshot or short clip per milestone
+  src/                      application code
+  tests/                    only when the project needs them</pre>
+      </div>
+
+      <div class="note">
+        <strong>File context strategy:</strong> Do <strong>not</strong> hand-maintain a list of every file in <code>src/</code>. Keep a short, stable <code>AGENTS.md</code> map and run a quick live tree command when browser chats (Gemini/Claude) need exact file paths:<br />
+        Windows PowerShell: <code>Get-ChildItem -Recurse -Name src</code><br />
+        macOS / Linux: <code>find src -maxdepth 3 -type f | sort</code>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>File</th>
+              <th>What it stores</th>
+              <th>When it changes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>README.md</code></td>
+              <td>What the project is and how to run it</td>
+              <td>Once, then rarely</td>
+            </tr>
+            <tr>
+              <td><code>AGENTS.md</code></td>
+              <td>6-line Project Context header + universal Work Ethic</td>
+              <td>Header updated at end of each milestone</td>
+            </tr>
+            <tr>
+              <td><code>docs/PRD.md</code></td>
+              <td>Single spec file: optional Baseline + 10 core sections + <code>F</code>-IDs</td>
+              <td>Deliberate spec update only (compress done items, retire replaced IDs)</td>
+            </tr>
+            <tr>
+              <td><code>docs/MILESTONES.md</code></td>
+              <td>Deliverable, sub-steps, <code>F</code>-ID <code>Done when</code> checks, time box, status</td>
+              <td>Frequently (source of truth for Notion)</td>
+            </tr>
+            <tr>
+              <td><code>docs/BACKLOG.md</code></td>
+              <td>Append-only parked ideas kept out of active Build</td>
+              <td>Any time</td>
+            </tr>
+            <tr>
+              <td><code>docs/DECISIONS.md</code></td>
+              <td>One line per non-obvious technical or design choice and why</td>
+              <td>When a choice is made</td>
+            </tr>
+            <tr>
+              <td><code>docs/handoff/</code></td>
+              <td><code>YYYY-MM-DD_M&lt;N&gt;.md</code> — gotchas, dead ends, next starting point</td>
+              <td>Each session switch / milestone close</td>
+            </tr>
+            <tr>
+              <td><code>docs/demos/</code></td>
+              <td>Screenshot or short recording per milestone</td>
+              <td>End of each milestone</td>
+            </tr>
+            <tr>
+              <td><code>src/</code>, <code>tests/</code></td>
+              <td>Code and automated tests (if used)</td>
+              <td>During Build</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section id="s3">
+      <h2><span class="sec-num">03</span> Single Spec File (<code>docs/PRD.md</code>)</h2>
+      <p>
+        <code>docs/PRD.md</code> is the <strong>single spec file</strong> for every project—no separate <code>docs/DELTA.md</code>. New projects, existing prototypes, and third-party forks all live here. Keep it to <strong>1–2 pages</strong>—include only details that change a decision.
+      </p>
+      <ul>
+        <li><strong>Baseline section (brownfield only):</strong> Add a short <code>## 0. Baseline</code> section before Section 1 capturing current behavior, pinned upstream release (if forked), and <strong>Must Not Change</strong> boundaries.</li>
+        <li><strong>Locked Feature IDs (<code>F1</code>, <code>F1.1</code>, ...):</strong> Every MVP feature and sub-check in Section 6 gets a stable ID. Plan and Audit reference these exact IDs.</li>
+        <li><strong>Retired check IDs:</strong> When updating <code>docs/PRD.md</code>, keep replaced IDs visible—e.g., <code>~~F2.1~~ (replaced by F2.3)</code>—so IDs are never reused across later sessions.</li>
+        <li><strong>Update-mode pacing:</strong> When revising an existing <code>docs/PRD.md</code>, compress older (<code>Done</code>) features into one-line summaries to stay within 1–2 pages, and focus Q&amp;A, pre-mortem, and explanations only on the new change.</li>
+        <li><strong>Open questions gating:</strong> Tag each item in Section 10 as <code>Blocking</code> or <code>Non-blocking</code>. Zero <code>Blocking</code> questions may remain before moving to Plan.</li>
+      </ul>
+
+      <h3>Fixed 10 Core Sections</h3>
+      <p>
+        A Spec session may add project-specific sections (win/lose conditions for a game, data sources for a pipeline, screens for an app) and mark an inapplicable section <code>N/A</code> with a one-line reason, except <strong>Sections 4, 5, and 6</strong>, which stay filled in.
+      </p>
+      <ol>
+        <li><strong>Overview and concept</strong> — Short paragraph explaining what this is.</li>
+        <li><strong>Problem and user</strong> — What hurts today and who uses it (you first, others later).</li>
+        <li><strong>Goals and success</strong> — What "it worked" looks like, with at least one measurable check.</li>
+        <li><strong>Non-goals</strong> <em>(required)</em> — What this version deliberately will not build (and <strong>Must Not Change</strong> boundaries for brownfield).</li>
+        <li><strong>Scope check</strong> <em>(required)</em> — Whether this fits your current skills, tools, and time; otherwise send it to the graveyard.</li>
+        <li><strong>MVP features, each with a "Done when"</strong> <em>(required)</em> — Numbered <code>F1</code>, <code>F1.1</code>, ... with manual pass/fail checks run by hand.</li>
+        <li><strong>Constraints</strong> — Time, skills, budget, tools, stack.</li>
+        <li><strong>Tunable variables</strong> — Numbers you expect to tweak (speeds, thresholds, timeouts) so they stay out of hardcoded logic.</li>
+        <li><strong>Test plan</strong> — How you will try it in practice (e.g., a playtest for a game).</li>
+        <li><strong>Open questions</strong> — Tagged <code>Blocking</code> or <code>Non-blocking</code>. No <code>Blocking</code> items at handoff.</li>
+      </ol>
+    </section>
+
+    <!-- 4 -->
+    <section id="s4">
+      <h2><span class="sec-num">04</span> Vertical Slices &amp; Milestone Format</h2>
+      <p>
+        Every milestone is a thin, runnable path through the whole system. Apply the litmus test before locking a plan: <em>"When this is done, can I run it and see it do something real?"</em> If not, it is a layer—re-slice it.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Project</th>
+              <th>Layers (avoid)</th>
+              <th>Slices (use)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Expense tracker</td>
+              <td>Database, then backend, then screens</td>
+              <td>Add one expense and see it in a list; add categories; monthly total; edit and delete</td>
+            </tr>
+            <tr>
+              <td>Scraping pipeline</td>
+              <td>All scrapers, then cleaning, then export</td>
+              <td>One page to one Excel row; a full site; proxies; a second site</td>
+            </tr>
+            <tr>
+              <td>Quiz app</td>
+              <td>Question generator, then UI, then scoring</td>
+              <td>One hardcoded question you can answer and score; AI questions; many questions; saved history</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span>Milestone entry template (copy Done when checks verbatim by F ID)</span>
+          <button class="copy-btn" data-copy="tpl-milestone">Copy</button>
+        </div>
+        <pre id="tpl-milestone">## Milestone [N]: [what it delivers, one sentence]
+- **Status:** Next Up
+- **Sub-steps:** [N].1, [N].2, [N].3 (each with a 2-minute smoke test)
+- **Done when:**
+  - [ ] **F1.1:** [manual pass/fail check copied from docs/PRD.md]
+  - [ ] **F1.2:** [manual pass/fail check copied from docs/PRD.md]
+- **Time box:** [a few sessions / one weekend]</pre>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section id="s5">
+      <h2><span class="sec-num">05</span> Working Rules &amp; Guardrails</h2>
+      <ul>
+        <li><strong>Testing:</strong> 2-minute manual smoke test after every sub-step; full manual pass/fail check at the end of every milestone. Write checks before coding.</li>
+        <li><strong>Audit:</strong> Run a separate Audit session in Claude against <code>docs/PRD.md</code> and actual <code>src/</code> code, asking: <em>"Which <code>F</code>-ID acceptance checks are met, partial, or missing?"</em></li>
+        <li><strong>Bug tickets:</strong> Send failures back to Build as concise tickets: <em>Failing <code>F</code> ID</em>, <em>Expected</em>, <em>Actual</em>, <em>Minimal fix direction</em>.</li>
+        <li><strong>Version control &amp; snapshots:</strong> Commit to Git at the end of every milestone (and before starting a risky slice). If a project has no Git yet, take one sibling copy (<code>../&lt;project&gt;_backup_M&lt;N&gt;/</code>) <em>only if it does not already exist</em> before starting milestone <code>N</code> (excluding <code>node_modules</code>, <code>.venv</code>, <code>__pycache__</code>, <code>dist</code>).</li>
+        <li><strong>Pivot gate:</strong> If UI, theme, or mechanic direction changes mid-Build, pause coding, log the decision in <code>docs/DECISIONS.md</code> (and update <code>docs/MILESTONES.md</code> or <code>docs/PRD.md</code> with retired IDs if scope changed), then resume.</li>
+        <li><strong>Notion sync:</strong> Visual layer only, updated through MCP. The repo stays the source of truth; Notion is a one-way mirror of <code>docs/MILESTONES.md</code> (status, date, demo link) updated at the end of each milestone. Avoid editing tasks inside Notion.</li>
+        <li><strong>Kill rule:</strong> Out-of-scope ideas after Spec go to <code>docs/BACKLOG.md</code> or the graveyard. During Build, if a milestone takes roughly twice its planned time box, pause and split, shrink, or park it.</li>
+        <li><strong>Parking lot:</strong> New ideas that show up mid-build go into <code>docs/BACKLOG.md</code>, not into the active Build session.</li>
+        <li><strong>Demo:</strong> Save a screenshot or short recording in <code>docs/demos/</code> after every milestone sign-off.</li>
+        <li><strong>Retro:</strong> Log three lines after every project—what worked, what wasted time, what to update in this playbook.</li>
+        <li><strong>Full process:</strong> Run all five stages even on small builds so the workflow stays automatic.</li>
+      </ul>
+    </section>
+
+    <!-- 6 -->
+    <section id="s6">
+      <h2><span class="sec-num">06</span> Project Modes: Greenfield vs. Brownfield</h2>
+      <p>Not every project starts from an empty folder. Pick the matching entry path before running Spec:</p>
+      <ul>
+        <li><strong>Greenfield (new build):</strong> Run Spec → Plan → Contract → Build → Audit from scratch.</li>
+        <li><strong>Existing prototype (e.g., <em>Passing Notes</em>):</strong> Run a read-only codebase scan in Antigravity to capture current behavior and constraints. Write a single <code>docs/PRD.md</code> with a <code>## 0. Baseline</code> section before Section 1, compress existing behavior, and focus Q&amp;A/pre-mortem only on the next change. Log completed milestones as <code>Done</code> in <code>docs/MILESTONES.md</code>, run one baseline Audit in Claude to surface hidden bugs or hardcoded tunables, and build only the new <code>F</code>-ID slices.</li>
+        <li><strong>Third-party fork (e.g., <em>Open Camera</em>):</strong> Pin one fixed upstream release (commit/tag or initial snapshot). In <code>docs/PRD.md</code>, add <code>## 0. Baseline</code> with the pinned release, spec only your delta layer as <code>F</code>-IDs, and list upstream core logic under <strong>Section 4: Non-goals / Must Not Change</strong> so Build avoids refactoring engine code it was not asked to touch.</li>
+      </ul>
+    </section>
+
+    <!-- 7 -->
+    <section id="s7">
+      <h2><span class="sec-num">07</span> Universal <code>AGENTS.md</code> Template</h2>
+      <p>
+        Every project uses this master template at <code>&lt;project-name&gt;/AGENTS.md</code>. Fill the 6-line <strong>Project Context</strong> header once at setup (and update <code>Current milestone</code> + <code>Latest handoff</code> at milestone close); keep the <strong>Work Ethic</strong> block universal.
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span>AGENTS.md</span>
+          <button class="copy-btn" data-copy="tpl-agents">Copy</button>
+        </div>
+        <pre id="tpl-agents"># AGENTS.md
+
+## Project Context
+- **Project:** &lt;Name&gt; — &lt;one-line summary of what it does&gt;
+- **Run / Test:** `&lt;command to run locally&gt;`
+- **Current milestone:** M&lt;N&gt; — &lt;one-line deliverable&gt;
+- **Spec:** `docs/PRD.md`
+- **Plan:** `docs/MILESTONES.md`
+- **Latest handoff:** `docs/handoff/YYYY-MM-DD_M&lt;N&gt;.md` (or `None yet`)
+
+## Work Ethic
+1. **Read before acting:** Read `AGENTS.md`, `docs/PRD.md`, `docs/MILESTONES.md`, and the latest `docs/handoff/` file before writing code.
+2. **Do not guess paths:** Never rely on a static file list. Run a live tree command (`Get-ChildItem -Recurse -Name src` or `find src -maxdepth 3 -type f | sort`) when you need exact `src/` paths.
+3. **One sub-step at a time:** Build only the active sub-step, run it yourself, and give a 2-minute smoke test before moving on.
+4. **Keep `docs/PRD.md` read-only during Build:** If the spec must change, stop and flag it—use retired IDs (`~~F2.1~~ (replaced by F2.3)`) when updating.
+5. **No hardcoded tunables:** Keep all numbers from PRD Section 8 in one config/constants file.
+6. **Park scope creep:** New ideas go into `docs/BACKLOG.md`, not into `src/`.
+7. **Pivot gate:** If design or mechanic direction shifts mid-build, pause coding and log the choice in `docs/DECISIONS.md` first.
+8. **Simplest working code:** No speculative abstractions, no unrequested refactors, and no touching `Must Not Change` boundaries.</pre>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section id="s8">
+      <h2><span class="sec-num">08</span> Prompts &amp; Reusable Skills</h2>
+
+      <h3>Stage 1 — Spec (<code>docs/PRD.md</code> + <code>docs/BACKLOG.md</code>) · Gemini or Claude</h3>
+      <div class="code-block">
+        <div class="code-header">
+          <span>Prompt: Spec</span>
+          <button class="copy-btn" data-copy="p-spec">Copy</button>
+        </div>
+        <pre id="p-spec">You are my product thinking partner. I'm specifying a personal project and want a lean, single-file PRD (`docs/PRD.md`) at the end. I have never written a PRD before, so explain each section in one plain sentence the first time we reach it.
+
+HOW TO WORK WITH ME
+- Ask one question at a time. Wait for my answer before the next. Aim for roughly 6–10 crisp questions unless a major blind spot pops up.
+- If I say "not sure", park it in Section 10 (Open questions) and keep moving.
+- Challenge me. Early on, assume this project fails in 6 months and tell me the three most likely reasons. Point out flaws, vague thinking, and scope creep, kindly but directly.
+- Do the scope check early: does this fit my current skills and time? If not, say so plainly. The idea can go to my graveyard and that is a fine outcome.
+- If updating an existing `docs/PRD.md` (brownfield or new version): compress older `Done` features to keep the doc 1–2 pages, keep replaced IDs visible (`~~F2.1~~ (replaced by F2.3)`), and focus Q&amp;A and pre-mortem ONLY on the new change.
+- Do not write application code or implementation milestones.
+- Do not write `docs/PRD.md` until the brainstorm feels complete. Then ask me to confirm before drafting.
+
+THE PRD CORE (every section must appear, with these exact names)
+- (Optional, brownfield/forks only) 0. Baseline (current behavior, pinned release, Must Not Change boundaries)
+1. Overview and concept
+2. Problem and user
+3. Goals and success (include one measurable check)
+4. Non-goals
+5. Scope check
+6. MVP features, each with a "Done when" (numbered F1, F1.1, ... with checks I can run by hand)
+7. Constraints (time, skills, budget, tools, stack)
+8. Tunable variables (numbers I may want to tweak, so nothing is hardcoded)
+9. Test plan
+10. Open questions (tag each as Blocking or Non-blocking)
+
+RULES FOR THE PRD
+- Always use the filename `docs/PRD.md` (never `BRD.md` or `DELTA.md`).
+- You may ADD sections that suit this project type (e.g., win/lose conditions for a game, data sources for a pipeline, screens for an app). Never remove, rename, or merge a core section.
+- If a core section truly does not apply, keep it and write "N/A" with a one-line reason. Sections 4, 5, and 6 can never be N/A.
+- Every `F`-ID `Done when` must be a pass/fail check I can run by hand. Reject vague ones like "works well".
+- Features must be vertical slices: each one gives me something I can run and use end to end, not a layer such as "the database".
+- Keep it lean: one to two pages. Include only what would change a decision.
+
+PASS GATE CHECKLIST (run and show me before finishing)
+- All 10 core sections present (plus Section 0 Baseline if brownfield)
+- Sections 4, 5, and 6 filled in
+- Every feature and check has a locked `F` ID (with retired IDs struck through if updated) and a testable `Done when`
+- Zero `Blocking` open questions in Section 10
+- Any out-of-scope ideas moved to `docs/BACKLOG.md`
+
+OUTPUT
+A single markdown document ready to save as `docs/PRD.md` (plus any parked items for `docs/BACKLOG.md`).
+
+MY IDEA / EXISTING BASELINE:
+[Paste your raw idea, or your existing project summary + what you want to change.]</pre>
+      </div>
+
+      <h3>Stage 2 &amp; 3 — Plan &amp; Contract (<code>docs/MILESTONES.md</code> + <code>AGENTS.md</code>) · Gemini</h3>
+      <div class="code-block">
+        <div class="code-header">
+          <span>Prompt: Plan &amp; Contract</span>
+          <button class="copy-btn" data-copy="p-plan">Copy</button>
+        </div>
+        <pre id="p-plan">You are a technical planner turning a locked `docs/PRD.md` into vertical-slice milestones and a root `AGENTS.md` contract.
+
+Read the attached `docs/PRD.md` and output exactly two files:
+1. `docs/MILESTONES.md`
+2. `AGENTS.md` (using the Universal `AGENTS.md` template: 6-line Project Context header + the 8-rule Work Ethic block)
+
+RULES
+- Every milestone must be a vertical slice that passes: "When this is done, can I run it and see it do something real?" Avoid horizontal layers (e.g., database, then backend, then UI).
+- Write deliverables as observable outcomes, not chores (e.g., "User can enter one expense and see it in a list", not "Expense form coded").
+- Copy `Done when` checks directly from `docs/PRD.md` Section 6 with their exact `F` IDs (e.g., `F1.1`) so checks are written before coding begins.
+- Size each milestone for a few sessions or one weekend to fit the 2x kill rule.
+- Do not hand-list every file in `src/` inside `AGENTS.md`.
+- Do not write application code.
+
+MILESTONE FORMAT
+## Milestone [N]: [one-sentence deliverable]
+- **Status:** Next Up
+- **Sub-steps:** [N].1, [N].2, [N].3 (each with a 2-minute smoke test)
+- **Done when:**
+  - [ ] **F[X].[Y]:** [manual pass/fail check from docs/PRD.md]
+- **Time box:** [estimate]
+
+[Attach or paste docs/PRD.md here]</pre>
+      </div>
+
+      <h3>Stage 4 — Build (<code>milestone-build</code> skill) · Google Antigravity</h3>
+      <div class="code-block">
+        <div class="code-header">
+          <span>Skill: milestone-build (SKILL.md)</span>
+          <button class="copy-btn" data-copy="p-build">Copy</button>
+        </div>
+        <pre id="p-build">---
+name: milestone-build
+description: &gt;-
+  Use when the user asks to build, start or continue a milestone in a
+  project that has AGENTS.md, docs/PRD.md, and docs/MILESTONES.md. Builds
+  one sub-step at a time against the milestone's F-ID "Done when" checks.
+---
+
+# Milestone build
+
+## Before starting
+1. Read `AGENTS.md`, `docs/PRD.md`, `docs/MILESTONES.md`, and the newest file in `docs/handoff/` (if one exists).
+2. Confirm the milestone and sub-step, and restate its `F`-ID `Done when` checks.
+3. Ensure a clean rollback point: commit to Git before starting if using Git; otherwise copy the project to `../&lt;project&gt;_backup_M&lt;N&gt;/` only if it does not already exist (excluding `node_modules`, `.venv`, `__pycache__`, `dist`). Never overwrite an existing milestone backup.
+
+## Build loop
+1. Build only the current sub-step. Do not start the next one.
+2. Run the code or tests yourself and report what you saw.
+3. Stop, tell me how to smoke test it in 2 minutes, and wait for my go-ahead.
+
+## Rules
+- Follow `AGENTS.md` Work Ethic at all times.
+- Never edit `docs/PRD.md` silently. If it needs to change, stop and explain why (retire replaced IDs with strikethroughs rather than reusing them).
+- Keep all tunable variables from `docs/PRD.md` Section 8 in one constants/config file—never hardcode them.
+- New ideas go in `docs/BACKLOG.md`, not into `src/`.
+- **Pivot gate:** If UI, theme, or mechanic direction changes mid-build, pause coding, log the choice in `docs/DECISIONS.md` (and update `docs/MILESTONES.md` if needed), then resume.
+- Use the simplest approach that works. No extra abstractions.
+
+## Finishing a milestone
+1. Go through every `F`-ID `Done when` check: `Met`, `Partial`, or `Missing`, with evidence.
+2. Do not mark the milestone complete. I run the manual test.
+3. When I confirm, update status in `docs/MILESTONES.md`, update `AGENTS.md` (`Current milestone` + `Latest handoff`), write `docs/handoff/YYYY-MM-DD_M&lt;N&gt;.md` (what was built, decisions and why, open issues, next step), and remind me to save a demo in `docs/demos/` and commit.</pre>
+      </div>
+
+      <h3>Stage 5 — Audit (Audit Report + Bug Tickets) · Claude</h3>
+      <div class="code-block">
+        <div class="code-header">
+          <span>Prompt: Audit</span>
+          <button class="copy-btn" data-copy="p-audit">Copy</button>
+        </div>
+        <pre id="p-audit">You are an independent code auditor. You did NOT build this code—verify it strictly against `docs/PRD.md` and `docs/MILESTONES.md`.
+
+Do NOT rewrite the project or add new features. Only answer:
+"Which `F`-ID acceptance checks are met, partial, or missing—and where can this break?"
+
+Output:
+1. Acceptance Check Audit (table: `F`-ID / Milestone | Criterion | Status: Met / Partial / Missing | Evidence: file + line or gap)
+2. Ticket-Ready Bugs &amp; Risks (real bugs, edge cases, hardcoded tunable variables, or PRD regressions only):
+   - Failing `F`-ID:
+   - Expected:
+   - Actual:
+   - Minimal fix direction (1 line, no full rewrite):
+3. Verdict: Pass (ready for `docs/demos/`, Git commit, and Notion sync) OR Return to Build (list blocking ticket IDs).
+
+Be blunt. Skip compliments and speculative refactors.
+
+[Attach/paste docs/PRD.md, docs/MILESTONES.md, live `src/` tree output, and relevant `src/` files]</pre>
+      </div>
+
+      <h3>Post-Project Retro (3 Lines)</h3>
+      <div class="code-block">
+        <div class="code-header">
+          <span>Retro template</span>
+          <button class="copy-btn" data-copy="p-retro">Copy</button>
+        </div>
+        <pre id="p-retro">- **Worked:** [one thing worth repeating]
+- **Wasted time:** [one bottleneck or over-built step]
+- **Change to playbook:** [one concrete rule tweak for v0.x]</pre>
+      </div>
+    </section>
+
+    <!-- 9 -->
+    <section id="s9">
+      <h2><span class="sec-num">09</span> Open Items, Active Pilots &amp; Changelog</h2>
+
+      <h3>Still Open</h3>
+      <ul>
+        <li>Notion MCP sync habit — test manual end-of-milestone sync once before automating.</li>
+        <li>Agents — run 2–3 projects manually first, then consider delegating parts of Build.</li>
+      </ul>
+
+      <h3>Active Pilots</h3>
+      <ul>
+        <li><em>Passing Notes</em> — Prototype migration into Lean MDD (<code>cheat-drop-game</code> on GitHub).</li>
+        <li><em>Open Camera</em> fork — Brownfield customization test with a pinned upstream release and locked core capture boundary.</li>
+        <li><em>Dune Riders</em> — Three.js desert racing prototype (bring under Lean MDD <code>AGENTS.md</code> + <code>docs/PRD.md</code>).</li>
+      </ul>
+
+      <h3>Changelog</h3>
+      <ul>
+        <li><strong>v0.3 (2026-12-28):</strong> Switched from chat-numbered pipeline to output-based stages with pass gates; consolidated on a single <code>docs/PRD.md</code> (dropped <code>docs/DELTA.md</code>, added <code>## 0. Baseline</code> for brownfield, <code>F1</code>/<code>F1.1</code> IDs, retired-ID strikethrough tracking, update-mode pacing, and <code>Blocking</code> vs <code>Non-blocking</code> open questions); added Universal <code>AGENTS.md</code> template (6-line Project Context + Work Ethic); replaced static <code>src/</code> file lists with live tree commands; standardized on Git commits per milestone + mid-build Pivot Gate.</li>
+        <li><strong>v0.1 (2026-12-21):</strong> Consolidated initial build guide, locked Gemini / Antigravity / Claude routing, <code>AGENTS.md</code> naming, refined Chat 1 prompt, patched <code>milestone-build</code> skill, brownfield guidance, and 3-line retro template.</li>
+      </ul>
+    </section>
+
+    <footer>
+      <span>Lean MDD Playbook · v0.3</span>
+      <span>Source of truth: PLAYBOOK.md</span>
+    </footer>
+  </div>
+
+  <script>
+    document.querySelectorAll('.copy-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const target = document.getElementById(btn.dataset.copy);
+        if (!target) return;
+        try {
+          await navigator.clipboard.writeText(target.textContent);
+          const prev = btn.textContent;
+          btn.textContent = 'Copied';
+          btn.classList.add('copied');
+          setTimeout(() => {
+            btn.textContent = prev;
+            btn.classList.remove('copied');
+          }, 1400);
+        } catch {
+          btn.textContent = 'Failed';
+        }
+      });
+    });
+  </script>
+</body>
+</html>
